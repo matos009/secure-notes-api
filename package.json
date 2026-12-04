@@ -1,0 +1,22 @@
+{
+  "name": "secure-notes-api",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "user": "node create-user.js",
+    "test": "node --test test/api.test.js"
+  },
+  "dependencies": {
+    "express": "5.3.0",
+    "jose": "6.2.19"
+  },
+  "devDependencies": {
+    "eslint": "10.16.0",
+    "eslint-plugin-security": "4.2.1"
+  }
+}

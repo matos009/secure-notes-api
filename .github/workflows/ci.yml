@@ -1,0 +1,56 @@
+name: Secure API checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+
+jobs:
+  test-sast:
+    name: API tests and SAST
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - name: Run ESLint security rules
+        run: |
+          mkdir -p reports
+          npx --no-install eslint app.js store.js server.js create-user.js --max-warnings 0 -f json -o reports/eslint.json
+      - name: Summarize SAST
+        if: always()
+        run: |
+          jq -er '"### SAST · ESLint security rules\n\n| Files scanned | Errors | Warnings |\n|---:|---:|---:|\n| \(length) | \(map(.errorCount) | add) | \(map(.warningCount) | add) |"' reports/eslint.json >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sast-report
+          path: reports/eslint.json
+          if-no-files-found: error
+
+  sca:
+    name: Dependency audit (SCA)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Scan npm lockfile with OWASP Dependency-Check
+        uses: dependency-check/Dependency-Check_Action@1e54355a8b4c8abaa8cc7d0b70aa655a3bb15a6c
+        with:
+          project: secure-notes-api
+          path: package-lock.json
+          format: ALL
+          args: --failOnCVSS 7
+      - name: Summarize SCA
+        if: always()
+        run: |
+          jq -er '"### SCA · OWASP Dependency-Check\n\n| Scanner | Dependencies in report | Findings | Failure threshold |\n|---|---:|---:|---|\n| \(.scanInfo.engineVersion) | \(.dependencies | length) | \([.dependencies[] | .vulnerabilities[]?] | length) | CVSS ≥ 7.0 |"' reports/dependency-check-report.json >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sca-report
+          path: |
+            reports/dependency-check-report.html
+            reports/dependency-check-report.json
+          if-no-files-found: error

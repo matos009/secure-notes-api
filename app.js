@@ -1,4 +1,5 @@
 import express from 'express';
+import escapeHtml from 'escape-html';
 import { SignJWT, jwtVerify } from 'jose';
 import { authenticate } from './store.js';
 
@@ -6,15 +7,14 @@ const issuer = 'secure-notes-api';
 const audience = 'notes-client';
 
 function presentNote(row) {
-  const text = row.text.replaceAll('&', '&amp;').replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
-  return { id: row.id, text };
+  return { id: row.id, text: escapeHtml(row.text) };
 }
 
 export function createApp(db, key) {
   if (!(key instanceof Uint8Array) || key.byteLength < 32) throw new Error('JWT key too short');
   const app = express();
   app.disable('x-powered-by');
+  app.set('json escape', true);
   app.use((_req, res, next) => {
     res.set({ 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-store' });
     next();

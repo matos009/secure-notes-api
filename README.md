@@ -52,17 +52,17 @@ unset token
 
 `npm test` проверяет вход, оба закрытых маршрута, срок и подпись JWT, изоляцию владельцев, экранирование, валидацию текста и хранение паролей.
 
-После каждого push и при pull request [GitHub Actions](https://github.com/matos009/secure-notes-api/actions/workflows/ci.yml) запускает два задания. Первое выполняет интеграционные тесты и ESLint с eslint-plugin-security. Любое предупреждение или ошибка останавливает проверку. Второе проверяет package-lock.json через OWASP Dependency-Check и завершает проверку ошибкой при CVSS от 7.0. На странице запуска доступны сводки, а раздел Artifacts содержит полный JSON статического анализа и отчёт зависимостей в HTML и JSON.
+После каждого push и при pull request [GitHub Actions](https://github.com/matos009/secure-notes-api/actions/workflows/ci.yml) запускает два задания. Первое выполняет интеграционные тесты и ESLint с eslint-plugin-security. Любое предупреждение или ошибка останавливает проверку. Второе запускает npm audit и проверяет package-lock.json через OWASP Dependency-Check и завершает проверку ошибкой при CVSS от 7.0. На странице запуска доступны сводки, а раздел Artifacts содержит полный JSON статического анализа и отчёт зависимостей в HTML и JSON.
 
 ### Результаты запуска
 
-[Запуск № 2 с отчётами](https://github.com/matos009/secure-notes-api/actions/runs/47310930324) · [Последние успешные запуски этой ветки](https://github.com/matos009/secure-notes-api/actions/workflows/ci.yml?query=branch%3Amain+is%3Asuccess).
+[Запуск № 4 с отчётами](https://github.com/matos009/secure-notes-api/actions/runs/47316053254) · [Последние успешные запуски этой ветки](https://github.com/matos009/secure-notes-api/actions/workflows/ci.yml?query=branch%3Amain+is%3Asuccess).
 
 | Проверка | Результат | Задание Actions |
 |---|---|---|
-| Тесты API | 6 из 6 прошли | [API tests and SAST](https://github.com/matos009/secure-notes-api/actions/runs/47310930324/job/144965781670) |
+| Тесты API | 6 из 6 прошли | [API tests and SAST](https://github.com/matos009/secure-notes-api/actions/runs/47316053254/job/144983268820) |
 | ESLint с правилами безопасности | 4 файла, 0 ошибок, 0 предупреждений | [Снимок задания](docs/sast-job.png) |
-| OWASP Dependency-Check 13.0.0 | 371 вхождение, 145 уникальных зависимостей, 0 выявленных уязвимостей | [Снимок задания](docs/sca-job.png) |
+| OWASP Dependency-Check 13.0.0 | 371 вхождений в дереве, 145 уникальных зависимостей, 0 выявленных уязвимостей | [Снимок задания](docs/sca-job.png) |
 
 **Отчёт SAST.** HTML-представление штатного форматтера ESLint построено из файла eslint.json, скачанного из артефакта sast-report.
 
